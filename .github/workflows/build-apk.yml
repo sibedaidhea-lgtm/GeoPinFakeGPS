@@ -1,0 +1,42 @@
+
+name: Build GeoPin APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'GeoPinFakeGPS-Android-Project.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Extract project
+        run: |
+          unzip -o GeoPinFakeGPS-Android-Project.zip
+          test -f GeoPinFakeGPS/settings.gradle.kts
+
+      - name: Build APK
+        working-directory: GeoPinFakeGPS
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GeoPin-FakeGPS-debug
+          path: GeoPinFakeGPS/app/build/outputs/apk/debug/app-debug.apk
+          
