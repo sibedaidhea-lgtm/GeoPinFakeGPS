@@ -30,6 +30,27 @@ jobs:
           unzip -o GeoPinFakeGPS-Android-Project.zip
           test -f GeoPinFakeGPS/settings.gradle.kts
 
+      - name: Fix Java Kotlin version
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("GeoPinFakeGPS/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "android {",
+              """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }""",
+              1
+          )
+          p.write_text(s)
+          PY
+
       - name: Build APK
         working-directory: GeoPinFakeGPS
         run: gradle --no-daemon assembleDebug
@@ -39,4 +60,3 @@ jobs:
         with:
           name: GeoPin-FakeGPS-debug
           path: GeoPinFakeGPS/app/build/outputs/apk/debug/app-debug.apk
-          
